@@ -76,7 +76,7 @@ The Python helper listens on all IPv4 interfaces at `0.0.0.0:25232`. It receives
 
 Create a bot with `@BotFather` and paste its bot token into the setup page. Start a conversation with the bot before sending messages to your account. Enter the numeric chat ID for the destination. Group and channel chat IDs can be negative. Usernames are not accepted.
 
-The bot token and chat ID are written to `runtime/bridge_settings.py` on this computer. The `runtime` directory is ignored by Git and must not be committed. The setup page does not return saved credentials to the browser after the build completes.
+The bot token and chat ID are written to `runtime/bridge_settings.py` on the computer. The `runtime` directory is ignored by Git and must not be committed. The setup page does not return saved credentials to the browser after the build completes.
 
 Telegram replies use the Bot API's [`getUpdates` long polling](https://core.telegram.org/bots/api#getupdates). A bot token cannot use `getUpdates` while a webhook is set. Remove the webhook in the bot's existing hosting setup before starting this bridge if Telegram reports a webhook conflict. Only text messages from the configured numeric chat ID are delivered to the C64. The screen shows the first 30 ASCII characters. Accented or other non-ASCII characters are simplified or replaced to fit the C64 character set. Replies already waiting from before the helper starts are skipped.
 
