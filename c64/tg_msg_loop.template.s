@@ -34,8 +34,13 @@ nextln: .word 0
 
 start:
         jsr init_display
+.ifdef SWIFTLINK
         ldx #<status_ready
         ldy #>status_ready
+.else
+        ldx #<status_sending
+        ldy #>status_sending
+.endif
         jsr set_status
         lda #0
         sta msglen
@@ -388,7 +393,12 @@ node_connect:
 set_status:
         stx statusptr
         sty statusptr+1
-        rts
+        lda #7
+        sta draw_row
+        jsr build_status_row
+        ldx #<displaybuf
+        ldy #>displaybuf
+        jmp print_row
 
 init_display:
         lda #0
