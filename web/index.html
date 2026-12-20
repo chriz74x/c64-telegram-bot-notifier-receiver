@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Telegram Bot Notifier by @chrzx74 | C64 Setup</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark" aria-hidden="true">C64</div>
+    <div>
+      <div class="brand-name">Telegram Bot Notifier</div>
+      <div class="brand-subtitle">by @chrzx74 · C64 setup console</div>
+    </div>
+    <div class="topbar-right"><span class="local-dot"></span> Running on this computer</div>
+  </header>
+
+  <main class="page-shell">
+    <section class="intro">
+      <div class="eyebrow">NODEMCU UP9600 OR VICE SWIFTLINK</div>
+      <h1>Configure your C64 link</h1>
+      <p>Choose the C64 connection, add your Telegram bot details, and build the matching PRG. Send from the C64 and receive Telegram replies on its screen.</p>
+      <div id="platformBanner" class="platform-banner" role="status">Detecting operating system…</div>
+    </section>
+
+    <div class="layout">
+      <div class="main-column">
+        <section class="card" aria-labelledby="connection-title">
+          <div class="section-heading">
+            <div class="step-number">1</div>
+            <div>
+              <h2 id="connection-title">C64 connection</h2>
+              <p>Build for the physical NodeMCU modem or the SwiftLink ACIA in VICE.</p>
+            </div>
+          </div>
+
+          <label for="hardwareSelect">C64 hardware</label>
+          <select id="hardwareSelect">
+            <option value="nodemcu">NodeMCU ESP8266 modem (UP9600)</option>
+            <option value="swiftlink">VICE emulated SwiftLink (ACIA)</option>
+          </select>
+
+          <div id="networkFields">
+            <div class="section-heading compact-heading variant-heading">
+              <div class="step-number">2</div>
+              <div>
+                <h2>Network address</h2>
+                <p>Select the Wi-Fi or Ethernet address that the NodeMCU can reach.</p>
+              </div>
+            </div>
+            <label for="interfaceSelect">Computer interface and IPv4 address</label>
+            <select id="interfaceSelect" required>
+              <option value="">Loading network interfaces…</option>
+            </select>
+            <p id="interfaceHelp" class="field-help">This address is embedded in the C64 program. The bridge listens at 0.0.0.0:25232.</p>
+          </div>
+
+          <div id="swiftlinkSettings" class="variant-panel" hidden>
+            <strong>VICE RS232 settings</strong>
+            <dl class="settings-list">
+              <div><dt>ACIA emulation</dt><dd>Enabled · Serial 3</dd></div>
+              <div><dt>Base address / IRQ</dt><dd>$DE00 · NMI</dd></div>
+              <div><dt>Emulation mode</dt><dd>Swiftlink</dd></div>
+              <div><dt>Serial 3 device</dt><dd>127.0.0.1:25232</dd></div>
+              <div><dt>Serial 3 baud / IP232</dt><dd>38400 · Off</dd></div>
+              <div><dt>Userport RS232</dt><dd>Disabled</dd></div>
+            </dl>
+            <p class="field-help">VICE ignores the Serial 3 baud field when the device is a TCP socket. The PRG sets the emulated SwiftLink ACIA to 38400 baud itself. No modem AT commands or network address selection are needed.</p>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="section-heading compact-heading">
+            <div class="step-number">3</div>
+            <div>
+              <h2>Telegram credentials</h2>
+              <p>The helper keeps these on this computer and never displays them again.</p>
+            </div>
+          </div>
+
+          <label for="tokenInput">Bot token</label>
+          <div class="input-with-button">
+            <input id="tokenInput" type="password" placeholder="123456789:your_bot_token" autocomplete="off" spellcheck="false" required>
+            <button id="showTokenButton" class="small-button" type="button" aria-pressed="false">Show</button>
+          </div>
+          <p class="field-help">Create a bot with <span class="inline-code">@BotFather</span> and paste its token here.</p>
+
+          <label for="chatIdInput">Numeric chat ID</label>
+          <input id="chatIdInput" type="text" placeholder="123456789 or -1001234567890" autocomplete="off" spellcheck="false" required>
+          <p class="field-help">Enter the numeric chat ID. Group and channel IDs can be negative.</p>
+
+          <div id="formError" class="message error-message" hidden></div>
+          <div id="formSuccess" class="message success-message" hidden></div>
+          <button id="buildButton" class="primary-button" type="button">Save settings and build NodeMCU PRG</button>
+          <div id="buildProgress" class="progress-line" hidden><span class="spinner"></span><span>Saving settings and assembling the C64 program…</span></div>
+        </section>
+
+        <section class="card bridge-card" aria-labelledby="bridge-title">
+          <div class="section-heading">
+            <div class="step-number">4</div>
+            <div>
+              <h2 id="bridge-title">Start the bridge</h2>
+              <p>Keep this page and the bridge running while you send messages from the C64.</p>
+            </div>
+          </div>
+
+          <div class="prg-row">
+            <div class="prg-icon" aria-hidden="true">PRG</div>
+            <div class="prg-details">
+              <strong id="prgName">No PRG built yet</strong>
+              <span id="prgPath">Build the program after entering your settings.</span>
+            </div>
+            <span id="buildBadge" class="badge badge-muted">Not ready</span>
+          </div>
+
+          <div class="button-row">
+            <button id="startButton" class="primary-button" type="button" disabled>Start helper bridge</button>
+            <button id="stopButton" class="secondary-button" type="button" disabled>Stop</button>
+          </div>
+
+          <div id="bridgeStatus" class="bridge-status" data-state="stopped">
+            <span class="status-indicator"></span>
+            <div>
+              <strong id="statusTitle">Bridge is stopped</strong>
+              <span id="statusText">Build the PRG and start the helper when you are ready.</span>
+            </div>
+          </div>
+
+          <section id="portConflictPanel" class="port-conflict-panel" aria-labelledby="port-conflict-title" hidden>
+            <div class="conflict-heading">
+              <div>
+                <h3 id="port-conflict-title">Port 25232 is already in use</h3>
+                <p>Stop the old helper or another listener before starting this bridge.</p>
+              </div>
+            </div>
+            <div id="portConflictList" class="port-conflict-list"></div>
+          </section>
+
+          <div class="log-header"><span>Activity</span><span id="listenAddress"></span></div>
+          <pre id="activityLog" class="activity-log" aria-live="polite">No bridge activity yet.</pre>
+        </section>
+      </div>
+
+      <aside class="side-column">
+        <section class="card instructions-card">
+          <div class="eyebrow">QUICK START</div>
+          <h2>Use the C64 program</h2>
+          <ol class="steps-list">
+            <li id="quickNetworkStep"><span>1</span><div>Choose the computer address on the same local network as your modem.</div></li>
+            <li><span>2</span><div>Enter the Telegram bot token and destination chat ID.</div></li>
+            <li><span>3</span><div>Build the PRG, then start the helper bridge on this page.</div></li>
+            <li><span>4</span><div>Load the generated PRG on the C64 and run it. Enter a message when prompted.</div></li>
+            <li><span>5</span><div>Send a text message to the bot from the configured Telegram chat. It appears on the C64 <span class="inline-code">REPLY</span> row.</div></li>
+          </ol>
+          <div id="quickKeepBridge" class="info-callout"><strong>Keep the bridge open.</strong> The computer and C64 modem must stay on the same reachable network. The C64 keeps its TCP connection open to receive replies.</div>
+          <div class="info-callout"><strong>Telegram setup.</strong> Receiving uses Telegram <span class="inline-code">getUpdates</span>. The bot must not have a webhook configured. Only text sent to the configured chat ID is shown.</div>
+          <div class="info-callout"><strong>C64 sound.</strong> A short tone confirms a sent message. A two-note chime announces an incoming reply.</div>
+          <div class="info-callout font-callout"><strong>C64 character set.</strong> The custom 64-glyph charset is included as <span class="inline-code">c64/chars.bin</span> and embedded in each generated PRG.</div>
+        </section>
+
+        <section class="card requirements-card">
+          <div class="eyebrow">THIS COMPUTER</div>
+          <h2>Detected setup</h2>
+          <div class="requirement-row"><span>Operating system</span><strong id="platformName">Detecting…</strong></div>
+          <div class="requirement-row"><span>ca65 assembler</span><strong id="ca65Status">Checking…</strong></div>
+          <div class="requirement-row"><span>ld65 linker</span><strong id="ld65Status">Checking…</strong></div>
+          <p id="toolHelp" class="field-help"></p>
+        </section>
+
+        <section class="card help-card">
+          <div class="eyebrow">NETWORK NOTE</div>
+          <p id="networkNote">The bridge listens on all IPv4 interfaces at <span class="inline-code">0.0.0.0:25232</span>. The C64 PRG connects to the selected address. Your operating system firewall may ask whether Python can accept local network connections.</p>
+          <p id="networkNoteExtra">Use a stable address for the computer, such as a DHCP reservation in your router, so the C64 PRG keeps pointing to the right place.</p>
+        </section>
+      </aside>
+    </div>
+
+    <footer>Credentials are stored locally in the ignored <span class="inline-code">runtime</span> folder. The setup page only listens on this computer.</footer>
+  </main>
+</body>
+</html>
