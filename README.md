@@ -93,4 +93,5 @@ If the page reports that TCP port `25232` is already in use, it shows the listen
 The C64 screen uses character mode with a black background, green text, and the 64-glyph set from `chars.bin`, loaded at `$2000`. The 40-column layout shows the bridge address, latest result, previous sent message, latest Telegram reply, and connection progress at fixed rows. The `RESULT`, `LAST`, and `REPLY` labels include colons. Keyboard input uses the non-echoing KERNAL `GETIN` routine, and the program draws the input preview directly on its fixed row. Long input messages scroll horizontally within that row. Incoming replies appear while the C64 waits for keyboard input. A short SID tone confirms a send, and a two-note SID chime announces an incoming reply. The NodeMCU build displays modem command progress; the SwiftLink build reports its ACIA and Serial 3 status. Both return to the message prompt after a send attempt.
 
 The UP9600 driver retains the CCGMS BSD 3-Clause license in `c64/LICENSE_CCGMS.txt`;
+
 Charset from C64 game Attack Of The Mutant Camels by Jeff Minter.
