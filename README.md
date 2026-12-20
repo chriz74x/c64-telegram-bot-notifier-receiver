@@ -2,6 +2,8 @@
 
 A local web configurator and Python helper for two-way messages between a Commodore 64 and Telegram. Choose one of two C64 transports: a physical NodeMCU ESP8266 modem using UP9600, or VICE's emulated SwiftLink ACIA.
 
+![C64 Telegram Bot Notifier](web/screenshot.png)
+
 ## Requirements
 
 - Python 3.10 or later
